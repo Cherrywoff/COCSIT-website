@@ -1,0 +1,122 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model CollegeInfo {
+  id          String   @id @default(uuid())
+  name        String
+  tagline     String
+  about       String
+  vision      String
+  mission     String
+  address     String
+  phone       String
+  email       String
+  naacGrade   String
+  established String
+  updatedAt   DateTime @updatedAt
+}
+
+model Department {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  code        String    @unique // e.g. "CS", "MGMT", "BIOTECH"
+  description String
+  courses     Course[]
+  faculty     Faculty[]
+}
+
+model Course {
+  id           String     @id @default(uuid())
+  name         String
+  code         String     @unique // e.g. "BCA", "BScCS"
+  degreeType   String     // "UG", "PG"
+  duration     String     // e.g. "3 Years"
+  eligibility  String
+  intake       Int
+  syllabusUrl  String?
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+}
+
+model Faculty {
+  id           String     @id @default(uuid())
+  name         String
+  designation  String     // e.g. "Assistant Professor", "HOD"
+  qualification String
+  experience   String     // e.g. "12 Years"
+  imageUrl     String?
+  email        String?
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  sortOrder    Int        @default(0)
+}
+
+model Notice {
+  id          String   @id @default(uuid())
+  title       String
+  content     String
+  category    String   // "Academic", "Examination", "Admission", "General"
+  isUrgent    Boolean  @default(false)
+  fileUrl     String?  // PDF attachment
+  publishDate DateTime @default(now())
+  expiryDate  DateTime?
+}
+
+model NewsEvent {
+  id          String   @id @default(uuid())
+  title       String
+  content     String
+  imageUrl    String?
+  category    String   // "Event", "Achievement", "Workshop", "Sports"
+  date        DateTime @default(now())
+  location    String?
+}
+
+model GalleryImage {
+  id          String   @id @default(uuid())
+  url         String
+  caption     String
+  category    String   // "Campus", "Labs", "Events", "Sports"
+  createdAt   DateTime @default(now())
+}
+
+model Download {
+  id          String   @id @default(uuid())
+  title       String
+  fileUrl     String
+  category    String   // "Prospectus", "Syllabus", "Form", "IQAC", "NAAC"
+  createdAt   DateTime @default(now())
+}
+
+model Facility {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  imageUrl    String?
+  icon        String?  // name of Lucide icon
+}
+
+model Committee {
+  id          String   @id @default(uuid())
+  name        String   // e.g. "IQAC", "NSS", "Anti-Ragging Committee"
+  description String
+  head        String   // Name of the coordinator/head
+  members     Json     // Array of member names/designations
+}
+
+model Inquiry {
+  id          String   @id @default(uuid())
+  name        String
+  email       String
+  phone       String
+  courseInterest String
+  message     String
+  status      String   @default("Pending") // "Pending", "Reviewed", "Contacted"
+  createdAt   DateTime @default(now())
+}
